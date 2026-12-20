@@ -1,0 +1,16 @@
+require('dotenv').config();
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+const Product = require('./models/Product');
+const User = require('./models/User');
+const products = [
+ {name:'AirBeat Pro Wireless Earbuds',category:'Electronics',price:2499,oldPrice:3299,rating:4.8,reviews:126,image:'https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?auto=format&fit=crop&w=700&q=85',tag:'BESTSELLER',description:'Clear, balanced sound with a comfortable fit and all-day listening.',stock:25},
+ {name:'Nova X Smartphone 128GB',category:'Electronics',price:18999,oldPrice:21999,rating:4.7,reviews:89,image:'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=700&q=85',tag:'TOP PICK',description:'A bright display, smooth performance and a camera ready for every moment.',stock:12},
+ {name:'CamPro HD Digital Camera',category:'Electronics',price:12499,oldPrice:14999,rating:4.6,reviews:54,image:'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=700&q=85',tag:'SAVE 17%',description:'Capture everyday adventures with crisp detail and easy controls.',stock:8},
+ {name:'Everyday Classic Sneakers',category:'Fashion',price:2199,oldPrice:2999,rating:4.5,reviews:203,image:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=85',tag:'POPULAR',description:'Lightweight everyday sneakers with a cushioned sole.',stock:30},
+ {name:'Minimalist Analog Watch',category:'Accessories',price:1799,oldPrice:2499,rating:4.4,reviews:77,image:'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=85',tag:'NEW',description:'A clean, versatile timepiece that pairs with almost anything.',stock:20},
+ {name:'Urban Carry Backpack',category:'Fashion',price:1599,oldPrice:1999,rating:4.6,reviews:112,image:'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=85',tag:'EVERYDAY',description:'A roomy, durable backpack for classes, commutes and weekend plans.',stock:18},
+ {name:'Studio Wireless Headphones',category:'Electronics',price:3499,oldPrice:4299,rating:4.7,reviews:94,image:'https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=700&q=85',tag:'DEAL',description:'Comfortable over-ear headphones for music, calls and focus time.',stock:15},
+ {name:'Everyday Sunglasses',category:'Accessories',price:899,oldPrice:1299,rating:4.3,reviews:61,image:'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=700&q=85',tag:'UNDER ₹1K',description:'A timeless frame for sunny days and everyday outfits.',stock:40}
+];
+(async()=>{try{await mongoose.connect(process.env.MONGODB_URI);for(const p of products)await Product.updateOne({name:p.name},{$setOnInsert:p},{upsert:true});const email=(process.env.ADMIN_EMAIL||'admin@guvishop.local').toLowerCase();if(!await User.exists({email})){await User.create({name:process.env.ADMIN_NAME||'GUVI Shop Admin',email,passwordHash:await bcrypt.hash(process.env.ADMIN_PASSWORD||'ChangeThisAdminPassword123!',12),role:'admin'});console.log('Created admin user:',email,'— change the configured password immediately.')}console.log('Seed complete. Existing products were preserved.');}catch(e){console.error(e);process.exitCode=1;}finally{await mongoose.disconnect();}})();
